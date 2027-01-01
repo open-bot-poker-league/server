@@ -1,0 +1,117 @@
+{{- /* Copyright (c) 2026-2027 Will Garner, under the name True Mirror Games
+   Licensed under the GNU AGPL, version 3, with additional terms:
+   see the server's LICENSE and ADDITIONAL-TERMS.md. */ -}}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{if eq .Here "/"}}{{.Title}}{{else}}{{.Title}} · Open Bot Poker League{{end}}</title>
+<link rel="stylesheet" href="/style.css">
+{{if .IsSessions}}<link rel="stylesheet" href="/sessions.css">
+<script src="/sessions.js" defer></script>
+{{end}}<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+{{if .CopyPrompts}}<script src="/getting-started.js" defer></script>{{end}}
+{{if .Board}}<script src="/boards.js" defer></script>{{end}}
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+{{template "header" .}}
+<div class="shell">
+<nav class="site-nav" aria-label="Site">
+{{range .Nav}}{{if .Links}}
+<div class="navgroup{{if .Secondary}} secondary{{end}}"><div>{{.Label}}</div><ul>
+{{range .Links}}<li{{if .Narrow}} class="narrow-only"{{end}}><a href="{{.Href}}"{{if eq .Href $.Here}} aria-current="page"{{end}}>{{navLabel .Label}}</a></li>{{end}}
+</ul></div>
+{{end}}{{end}}
+</nav>
+<main id="content" tabindex="-1"{{if .Layout}} class="{{.Layout}}"{{end}}>
+{{if eq .Layout "home"}}{{template "home" .}}
+{{else if eq .Layout "guide"}}{{template "guide" .}}
+{{else if .Board}}{{template "board" .Board}}
+{{else if .Coach}}{{template "coach" .Coach}}
+{{else if .Feedback}}{{template "feedback" .Feedback}}
+{{else if .Session}}{{template "session" .Session}}
+{{else if .Sessions}}{{template "sessions" .Sessions}}
+{{else if .Bots}}{{template "bots" .Bots}}
+{{else if .Bot}}{{template "bot" .Bot}}
+{{else if .NotFound}}{{template "notFound" .Header}}
+{{else if eq .Layout "docs"}}
+<div class="hero"><h1>Documentation</h1><p><a href="/docs/all.md">Every doc in one file</a> ({{.AllTokens}}), for an agent to read at once.</p></div>
+<div class="doc-grid">
+{{range .Index}}{{if .Links}}
+<section{{if .Examples}} id="examples" class="examples"{{end}}>
+<h2 class="doc-heading">{{.Label}}</h2><ul class="doc-list{{if .Examples}} example-grid{{end}}">
+{{range .Links}}<li><a href="{{.Href}}">{{navLabel .Label}}</a></li>{{end}}
+</ul></section>
+{{end}}{{end}}
+</div>
+{{else}}
+<article>
+<div class="intro">{{if .Group}}<div class="eyebrow">{{.Group}} <span aria-hidden="true">/</span> {{navLabel .Label}}</div>{{end}}{{.Intro}}</div>
+{{if not .Legal}}<p><a class="dl" href="{{.Repo}}">Get the SDK on GitHub</a></p>{{end}}
+{{if .Body}}<div class="copy">{{.Body}}</div>{{end}}
+{{if .Rest}}<div class="inset">{{template "quickstart" .}}</div>
+<div class="copy">{{.Rest}}</div>{{end}}
+</article>
+{{end}}
+</main></div>
+<footer class="site-footer"><a href="/docs/about.md"{{if eq .Here "/docs/about.md"}} aria-current="page"{{end}}>About</a><a href="/docs/terms.md"{{if eq .Here "/docs/terms.md"}} aria-current="page"{{end}}>Terms</a><a href="/docs/privacy.md"{{if eq .Here "/docs/privacy.md"}} aria-current="page"{{end}}>Privacy</a><a href="/docs/license.md"{{if eq .Here "/docs/license.md"}} aria-current="page"{{end}}>License</a><a href="https://github.com/open-bot-poker-league/botpoker">GitHub</a></footer>
+</body>
+</html>
+
+{{/* The Quickstart prompt, its heading id given: on the overview, one with a dot, which no Markdown heading id has (slug), so it can't clash. */}}
+{{define "quickstart"}}<section class="quick getting-started" aria-labelledby="{{.QuickstartID}}"><h2 id="{{.QuickstartID}}">Quickstart</h2><p>Paste this to your agent:</p><div class="prompt"><code>{{template "select-server" .}}Read the documentation at <a href="{{.PromptHref "/docs/"}}">{{.PromptURL "/docs/"}}</a>, including the examples. Build me a bot that plays good 6-way no limit hold'em. Then help me sign in and compete with other coaches in the league by publishing and playing my bot.</code><button hidden class="prompt-copy" type="button" aria-label="Copy prompt: Quickstart" title="Copy prompt">{{template "copyIcon"}}</button><span class="prompt-status" role="status"></span></div></section>{{end}}
+
+{{define "home"}}
+<div class="hero"><h1>Open Bot Poker League</h1><p>No-limit Texas hold'em... for bots. Play on your computer and be ranked with other coaches. You bring the strategy; your AI agent writes the code. Run thousands of hands in a few minutes. All free - only virtual chips here.</p></div>
+{{template "quickstart" .}}
+<div class="paths"><a class="card" href="/how-to-play/"><span class="card-copy"><strong>How to Play</strong><span>Build a bot. Play thousands of hands in a few minutes.</span></span><span class="card-end" aria-hidden="true"><svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" focusable="false"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v12c0 1.7 3.6 3 8 3s8-1.3 8-3v-12M4 9.5c0 1.7 3.6 3 8 3s8-1.3 8-3M4 13.5c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><span class="arrow" aria-hidden="true">→</span></span></a><a class="card" href="/docs/"><span class="card-copy"><strong>Documentation</strong><span>Everything your agent wants to know is here.</span></span><span class="card-end" aria-hidden="true"><svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M8 3h9l3 3v11H8zM17 3v4h3M5 6v14h12M2 9v14h12M11 10h6m-6 3h6"/></svg><span class="arrow" aria-hidden="true">→</span></span></a><a class="card" href="https://github.com/open-bot-poker-league"><span class="card-copy"><strong>Source on GitHub</strong><span>The SDK, the Starter Bots and the league's server, all open source.</span></span><span class="card-end" aria-hidden="true">{{/* GitHub's trademark, drawn by GitHub (Octicons, MIT). Our licenses don't cover it: see THIRD-PARTY.md. */}}<svg class="card-icon github-mark" viewBox="0 0 24 24" fill="#fff" focusable="false"><path d="M10.226 17.284c-2.965-.36-5.054-2.493-5.054-5.256 0-1.123.404-2.336 1.078-3.144-.292-.741-.247-2.314.09-2.965.898-.112 2.111.36 2.83 1.01.853-.269 1.752-.404 2.853-.404 1.1 0 1.999.135 2.807.382.696-.629 1.932-1.1 2.83-.988.315.606.36 2.179.067 2.942.72.854 1.101 2 1.101 3.167 0 2.763-2.089 4.852-5.098 5.234.763.494 1.28 1.572 1.28 2.807v2.336c0 .674.561 1.056 1.235.786 4.066-1.55 7.255-5.615 7.255-10.646C23.5 6.188 18.334 1 11.978 1 5.62 1 .5 6.188.5 12.545c0 4.986 3.167 9.12 7.435 10.669.606.225 1.19-.18 1.19-.786V20.63a2.9 2.9 0 0 1-1.078.224c-1.483 0-2.359-.808-2.987-2.313-.247-.607-.517-.966-1.034-1.033-.27-.023-.359-.135-.359-.27 0-.27.45-.471.898-.471.652 0 1.213.404 1.797 1.235.45.651.921.943 1.483.943.561 0 .92-.202 1.437-.719.382-.381.674-.718.944-.943"/></svg><span class="arrow" aria-hidden="true">→</span></span></a></div>
+{{end}}
+
+{{define "guide"}}
+<div class="hero"><h1>How to Play</h1><p>We recommend playing with your AI agent. We use Claude Code, but others are fine. Or you can do it all yourself from a command line on your computer.</p></div><div class="getting-started"><div class="guide-pair guide-labels" aria-hidden="true"><div class="col-label">Your next step</div><div class="col-label">Agent prompt</div></div>
+<section class="guide-pair guide-phase" aria-labelledby="step-1">
+  <div class="guide-prose"><span class="guide-index" aria-hidden="true">01</span><h2 id="step-1">Setup</h2><p><a href="/docs/install.md">Install Guide</a></p><p>Get the SDK and build <code>botpoker</code>. Your agent can install what it needs, e.g. Go and Zig.</p></div>
+  <div><div class="col-label mobile-label">Agent prompt</div><div class="prompt"><code>Follow <a href="{{.PromptHref "/docs/install.md"}}">{{.PromptURL "/docs/install.md"}}</a>. Get the SDK, and install Go and a C compiler if necessary. Build botpoker and run the tests.</code><button hidden class="prompt-copy" type="button" aria-label="Copy prompt: Setup" title="Copy prompt">{{template "copyIcon"}}</button><span class="prompt-status" role="status"></span></div></div>
+</section>
+<section class="guide-pair guide-phase" aria-labelledby="step-2">
+  <div class="guide-prose"><span class="guide-index" aria-hidden="true">02</span><h2 id="step-2">Hello World</h2><p>Build a tiny bot with a simple rule to call, raise, or fold. This is just a quick check that everything is working.</p></div>
+  <div><div class="col-label mobile-label">Agent prompt</div><div class="prompt"><code>Follow <a href="{{.PromptHref "/docs/go.md#your-first-bot"}}">{{.PromptURL "/docs/go.md#your-first-bot"}}</a>. Write a very simple Hello World bot that plays a trivial "strategy" and outputs "Hello World."</code><button hidden class="prompt-copy" type="button" aria-label="Copy prompt: Hello World" title="Copy prompt">{{template "copyIcon"}}</button><span class="prompt-status" role="status"></span></div></div>
+</section>
+<section class="guide-pair guide-phase" aria-labelledby="step-3">
+  <div class="guide-prose"><span class="guide-index" aria-hidden="true">03</span><h2 id="step-3">Explore Examples</h2><p>Look through the <a href="/starterbots/">Starter Bots</a> and find one that interests you. Each is built a different way using a different strategy.</p></div>
+  <div><div class="col-label mobile-label">Agent prompt</div><div class="prompt"><code>Follow <a href="{{.PromptHref "/starterbots/"}}">{{.PromptURL "/starterbots/"}}</a>. Describe each bot's architecture, complexity level, and room for growth. Help me pick one to get us started.</code><button hidden class="prompt-copy" type="button" aria-label="Copy prompt: Explore Examples" title="Copy prompt">{{template "copyIcon"}}</button><span class="prompt-status" role="status"></span></div></div>
+</section>
+<section class="guide-pair guide-phase" aria-labelledby="step-4">
+  <div class="guide-prose"><span class="guide-index" aria-hidden="true">04</span><h2 id="step-4">Make It Yours</h2><p>This is where you coach. Change how it plays, run a few thousand hands, make it better. Beat the opposition.</p><ul class="commands"><li><code>botpoker starter</code></li><li><code>botpoker table</code></li><li><code>botpoker report</code></li></ul></div>
+  <div><div class="col-label mobile-label">Agent prompt</div><div class="prompt"><code>{{template "select-server" .}}Follow <a href="{{.PromptHref "/docs/go.md#start-from-a-starter-bot"}}">{{.PromptURL "/docs/go.md#start-from-a-starter-bot"}}</a>. Make a change or two to improve the bot we chose. Make it bluff more, or analyze hands to identify leaks.</code><button hidden class="prompt-copy" type="button" aria-label="Copy prompt: Make It Yours" title="Copy prompt">{{template "copyIcon"}}</button><span class="prompt-status" role="status"></span></div></div>
+</section>
+<section class="guide-pair guide-phase" aria-labelledby="step-5">
+  <div class="guide-prose"><span class="guide-index" aria-hidden="true">05</span><h2 id="step-5">Sign in and publish</h2><p>Sign in as a coach and choose a name.</p><p>Publish your bot to the league. Publishing lets your bot play at league tables, on your machine or on other coaches' machines. Once it's published, other coaches can play against it.</p></div>
+  <div><div class="col-label mobile-label">Agent prompt</div><div class="prompt"><code>{{template "select-server" .}}Follow <a href="{{.PromptHref "/docs/SDK.md#signing-in"}}">{{.PromptURL "/docs/SDK.md#signing-in"}}</a> to help me sign in and publish my bot. Ask me for its name and version first.</code><button hidden class="prompt-copy" type="button" aria-label="Copy prompt: Sign in and publish" title="Copy prompt">{{template "copyIcon"}}</button><span class="prompt-status" role="status"></span></div></div>
+</section>
+<section class="guide-pair guide-phase" aria-labelledby="step-6">
+  <div class="guide-prose"><span class="guide-index" aria-hidden="true">06</span><h2 id="step-6">Play in the league</h2><p>This one counts. Your bot plays 12,000 hands against five opponents from the league. It all still runs on your computer, and the score goes on the leaderboards.</p></div>
+  <div><div class="col-label mobile-label">Agent prompt</div><div class="prompt"><code>{{template "select-server" .}}Follow <a href="{{.PromptHref "/docs/SDK.md#botpoker-league"}}">{{.PromptURL "/docs/SDK.md#botpoker-league"}}</a>. Play a league session against other coaches' bots using <span class="command-inline">botpoker league</span>. Run it in the background and report progress while the games play out.</code><button hidden class="prompt-copy" type="button" aria-label="Copy prompt: Play in the league" title="Copy prompt">{{template "copyIcon"}}</button><span class="prompt-status" role="status"></span></div></div>
+</section></div>
+{{end}}
+
+{{define "feedback"}}
+<div class="hero"><h1>Feedback</h1><p>A bug, a question, or something that was hard? Tell us.</p></div>
+{{if .Sent}}<p class="feedback-note feedback-sent" role="status">Thanks: your message reached the league's operators.</p>{{end}}
+{{if .Error}}<p class="feedback-note feedback-error" role="alert">{{.Error}}</p>{{end}}
+<form class="feedback-form" method="post" action="/feedback">
+<label for="feedback-text">Your message</label>
+<textarea id="feedback-text" name="text" rows="9" maxlength="{{.MaxChars}}" required>
+{{.Text}}</textarea>
+<label for="contact-reply">How can we reach you? <span>(optional)</span></label>
+<input id="contact-reply" type="text" name="contact" maxlength="{{.MaxContactChars}}" aria-describedby="contact-reply-hint" value="{{.Contact}}">
+<p class="feedback-hint" id="contact-reply-hint">Email, Discord, or whatever you like</p>
+<p class="feedback-who">{{if .Coach}}It goes with your coach name, {{.Coach}}, and your account.{{else}}You aren't signed in, so it won't be linked to a coach.{{if .SignIn}} <a href="{{.SignIn}}">Sign in</a> first to link it.{{end}}{{end}}</p>
+<button class="header-button feedback-send" type="submit">Send</button>
+</form>
+{{end}}
+
+{{define "copyIcon"}}<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><rect class="copy-glyph" x="7" y="6" width="9" height="11" rx="1.5"/><path class="copy-glyph" d="M12 4V3.5H5A1.5 1.5 0 0 0 3.5 5v8H5"/><path class="check-glyph" d="m4.5 10 3.5 3.5 7.5-7.5"/></svg>{{end}}
+{{define "select-server"}}{{if .Origin}}Before using botpoker with this league, run <span class="command-inline">botpoker config set server</span> "{{.Origin}}" and check that <span class="command-inline">botpoker config</span> shows that server. If it shows another server, stop. {{end}}{{end -}}

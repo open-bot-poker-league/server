@@ -1,0 +1,81 @@
+{{- /* Copyright (c) 2026-2027 Will Garner, under the name True Mirror Games
+   Licensed under the GNU AGPL, version 3, with additional terms:
+   see the server's LICENSE and ADDITIONAL-TERMS.md. */ -}}
+{{define "sessions"}}
+<div class="hero"><h1>My Sessions</h1><p>The last 25 League Sessions your bots played in, the newest first.</p></div>
+{{if .Rows}}
+<div class="listwrap"><table class="list"><thead><tr><th scope="col">Started</th><th scope="col">Your bot</th><th scope="col">Started by</th><th scope="col" class="num">bb/100</th><th scope="col" class="num">Finish Points</th><th scope="col">Chips</th></tr></thead><tbody>
+{{range .Rows}}<tr class="pickrow"><td class="when"><a class="pick" href="{{.Href}}">{{moment .Started "when"}}</a></td><td class="bot">{{named .Bot}}</td><td class="by">{{.By.Label}}</td>{{template "scoreCells" .Result}}<td class="chips">{{.SparkChart}}</td></tr>
+{{end}}</tbody></table></div>
+{{else}}<p class="empty">None yet. A session shows up here once it has closed.</p>{{end}}
+{{end}}
+
+{{define "scoreCells"}}{{if or .Tables .Missing}}<td class="num score {{tone .BB100 1}}">{{signed .BB100 1}}{{with .PlusMinus}} <span class="note">{{.}}</span>{{end}}</td><td class="num points">{{with .Points}}{{digits . 2}}{{end}}</td>{{else}}<td class="num score">—</td><td class="num points"></td>{{end}}{{end}}
+
+{{define "bots"}}
+<div class="hero"><h1>My Bots</h1><p>The bots you’ve published, over each bot’s last 25 sessions, as on the leaderboard.</p></div>
+{{if .Rows}}
+<div class="listwrap"><table class="list bots"><thead><tr><th scope="col">Bot</th><th scope="col">Now</th><th scope="col" class="num">Rank</th><th scope="col" class="num">bb/100</th><th scope="col" class="num">Finish Points</th><th scope="col" class="num">Sessions</th></tr></thead><tbody>
+{{range .Rows}}<tr class="pickrow{{if .IsRetired}} off{{end}}"><td class="bot"><a class="pick" href="{{botPath .Fingerprint}}">{{$.Label .}}</a></td><td class="now">{{template "botState" .}}</td><td class="num rank">{{if .Rank}}{{.Rank}}{{else}}—{{end}}</td>{{if .Result}}{{template "scoreCells" .Result}}<td class="num count">{{.Result.Sessions}}</td>{{else}}<td class="num score"></td><td class="num points"></td><td class="num count"></td>{{end}}</tr>
+{{end}}</tbody></table></div>
+{{if .Missing}}<p class="note">Some tables never came in. {{template "against"}}</p>{{end}}
+{{else}}<p class="empty">None yet. <a href="/how-to-play/">How to Play</a> shows how to make a bot and publish it.</p>{{end}}
+{{end}}
+
+{{define "against"}}As on the leaderboard, each one counts against the bot here.{{end}}
+
+{{define "botState"}}{{if .IsResting}}<span class="st r">Resting until {{moment .Until "clock"}}</span>{{else if .IsRetired}}<span class="st x">Retired</span>{{else}}<span class="st">Playing</span>{{end}}{{end}}
+
+{{define "bot"}}
+<a class="back" href="/bots">← My Bots</a>
+<h1 class="botname">{{named .Name}}</h1>
+<p class="meta">{{template "botState" .}} <span class="sep">·</span> version {{.Version}} <span class="sep">·</span> published {{moment .Published "day"}}</p>
+{{if .Result}}
+<div class="summary">{{template "lines" .}}
+{{with .Result.Missing}}<p class="note">{{plural . "table"}} never came in. {{template "against"}}</p>{{end}}</div>
+{{end}}
+{{if .Band}}<section class="panel"><h2>Estimated bb/100, after each session</h2>{{.BandChart}}<p class="note">Each point is the bot’s result over up to 25 sessions, up to that one. The true number is usually inside the band.</p></section>{{end}}
+{{if .Sessions}}<section class="panel"><h2>{{.Heading}}</h2><div class="listwrap"><table class="list"><thead><tr><th scope="col">Started</th><th scope="col">Against</th><th scope="col">Started by</th><th scope="col" class="num">bb/100</th><th scope="col" class="num">Finish Points</th></tr></thead><tbody>
+{{range .Sessions}}<tr class="pickrow"><td class="when"><a class="pick" href="{{.Href}}">{{moment .Started "when"}}</a></td><td class="bot">{{.Others}}</td><td class="by">{{.By.Label}}</td>{{template "scoreCells" .Result}}</tr>
+{{end}}</tbody></table></div></section>
+{{else}}<p class="empty">No closed session yet.</p>{{end}}
+{{with .Views}}<h2 class="how">How it plays</h2>{{with $.Covers}}<p class="note">{{.}}</p>{{end}}{{template "views" .}}{{end}}
+{{end}}
+
+{{define "session"}}
+{{if .Public}}<a class="back" href="/boards/">← Leaderboards</a>{{else}}<a class="back" href="/sessions">← My Sessions</a>{{end}}
+<h1 class="botname">{{named .Me.Name}}</h1>
+{{if .Public}}<p class="sub">Newest session · {{moment .Started "when"}} · against {{.Against}}</p>
+{{else}}<p class="sub">{{moment .Started "when"}} · started by {{if .By.You}}you{{else}}{{.By.Label}}{{end}}</p>
+<p class="sixl" id="seen-from">Seen from</p>
+<nav class="six" aria-labelledby="seen-from">{{range .Seats}}<a href="{{.Href}}"{{if .Here}} aria-current="page"{{end}}>{{.Name}}<small><span class="{{.Tone}}">{{.BB100}}</span>{{if .Yours}} <span class="y">yours</span>{{end}}</small></a>{{end}}</nav>{{end}}
+{{if .Table}}<div class="filterbar"><h2>Table {{.Table}}</h2><div class="chips"><a class="fchip" data-swap href="{{.All}}" aria-label="Remove: Table {{.Table}}">Table {{.Table}} ×</a></div></div>{{end}}
+<div class="summary">{{template "lines" .}}</div>
+{{if .Tables}}
+<div class="phead"><label>Show <select class="view tables" autocomplete="off" data-all="{{.All}}"><option value="">All tables</option>{{range .Options}}<option value="{{.Value}}"{{if .Selected}} selected{{end}}>{{.Text}}</option>{{end}}</select></label></div>
+{{end}}
+{{range .Notes}}<p class="covers">{{.}}</p>{{end}}
+{{with .Chart}}{{if .SVG}}<section class="panel"><h2>{{.Title}}</h2>{{.SVG}}<p class="note">{{.Note}}</p></section>{{end}}{{end}}
+{{with .Views}}{{template "views" .}}{{end}}
+{{if .Tables}}{{template "panel" .TablesPanel}}{{end}}
+<p class="computer">{{.Computer}}</p>
+{{end}}
+
+{{define "lines"}}<div class="lines"><div class="l1">{{template "parts" .Line1}}</div><div class="l2">{{template "parts" .Line2}}</div></div>{{end}}
+{{define "parts"}}{{range $i, $p := .}}<span class="part {{.Class}}">{{if $i}}<span class="sep">·</span>{{end}}{{if .Place}}<span class="place">{{.Place}}</span>{{else}}{{.Text}}{{with .SE}} <span class="se">{{.}}</span>{{end}}{{end}}</span>{{end}}{{end}}
+
+{{define "views"}}
+<div class="phead"><label>Street <select class="view street" autocomplete="off">{{range .Streets}}<option value="{{.Name}}"{{if .Shown}} selected{{end}}>{{capital .Name}}</option>{{end}}</select></label></div>
+{{range .Streets}}<div class="boards" data-street="{{.Name}}"{{if not .Shown}} hidden{{end}}>{{range .Panels}}{{template "panel" .}}{{end}}</div>
+{{end}}<p class="note foot">Avg pot: the final pot in bb. Grey: too few hands (under 200) or within ± of zero. ± is 2 standard errors: the true number is usually this close.</p>
+{{template "panel" .Bluffs}}{{template "panel" .Opponents}}
+<div class="boards">{{template "panel" .Positions}}{{template "panel" .Endings}}{{template "panel" .River}}</div>
+{{end}}
+
+{{define "panel"}}<section class="panel"><h2>{{.Title}}</h2>{{if .Rows}}<table class="board"><thead><tr>{{range .Columns}}<th scope="col">{{.}}</th>{{end}}</tr></thead><tbody>
+{{range .Rows}}<tr{{with .Class}} class="{{.}}"{{end}}>{{range .Cells}}<td{{with .Class}} class="{{.}}"{{end}}>{{if .Href}}<a class="pick" data-swap href="{{.Href}}">{{.Text}}</a>{{else}}{{.Text}}{{end}}{{with .Note}} <span class="note">{{.}}</span>{{end}}</td>{{end}}</tr>
+{{end}}</tbody></table>{{else}}<p>None in these hands.</p>{{end}}{{with .Note}}<p class="note">{{.}}</p>{{end}}</section>{{end}}
+
+{{define "notFound"}}
+<div class="hero"><h1>Not found</h1><p>There’s no page here that you can open.{{if .SignIn}} If it’s one of your sessions or bots, <a href="{{.SignIn}}">sign in</a> first.{{end}}</p></div>
+{{end}}

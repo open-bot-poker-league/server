@@ -1,0 +1,28 @@
+{{- /* Copyright (c) 2026-2027 Will Garner, under the name True Mirror Games
+   Licensed under the GNU AGPL, version 3, with additional terms:
+   see the server's LICENSE and ADDITIONAL-TERMS.md. */ -}}
+{{define "coach"}}
+<a class="coach-crumb" href="{{.BoardsHref}}">← Leaderboards</a>
+<div class="hero"><p class="eyebrow">Coach profile</p><h1>{{.Name}}</h1></div>
+<div class="board-controls">{{template "boardSegments" .Segments}}</div>
+<section class="coach-score" aria-labelledby="coach-board">
+<h2 id="coach-board">{{.Title}}</h2>
+{{if .Score}}
+<dl class="coach-numbers"><div><dt>Coach rank</dt><dd>#{{.Score.Rank}}</dd></div><div{{if not .View.Finish}} class="selected"{{end}}><dt>bb/100</dt><dd>{{printf "%+.1f" .Score.BB100}}</dd></div><div{{if .View.Finish}} class="selected"{{end}}><dt>Finish Points</dt><dd>{{printf "%.2f" .Score.FinishPoints}}</dd></div></dl>
+{{else}}<p class="board-empty">{{if .HasScore}}No score in this window.{{else}}Run a league session to get a score{{end}}</p>{{end}}
+</section>
+<section class="standings" aria-labelledby="profile-bots">
+<h2 id="profile-bots">Bots</h2>
+<p class="board-scope"><a href="/overview#leaderboards">How the leaderboards work</a></p>
+{{if .Roster}}
+<table aria-labelledby="profile-bots">
+<thead><tr><th class="board-rank" scope="col">#</th><th scope="col">Bot</th><th class="board-num" scope="col"{{if not .View.Finish}} aria-sort="descending"{{end}}>bb/100</th><th class="board-num" scope="col"{{if .View.Finish}} aria-sort="descending"{{end}}><span class="board-finish">Finish Points</span></th><th class="board-num" scope="col">Hands</th></tr></thead>
+<tbody>{{range .Roster}}
+<tr{{if not .Bot.Active}} class="coach-retired"{{end}}><td class="board-rank">{{if and .Result .Result.Rank}}{{.Result.Rank}}{{else}}—{{end}}</td><th scope="row">{{.Bot.Name}} <small>{{.Bot.Version}}</small>{{if not .Bot.Active}}<span class="coach-retired-label">Retired</span>{{end}}</th>
+{{if .Result}}
+<td class="board-num{{if not $.View.Finish}} board-score{{end}}">{{printf "%+.1f" .Result.BB100}}{{with .Result.PlusMinus}} <span class="board-se">± {{.}}</span>{{end}}</td><td class="board-num{{if $.View.Finish}} board-score{{end}}">{{printf "%.2f" .Result.FinishPoints}}</td><td class="board-num">{{boardCount .Result.Hands}}</td>
+{{else}}<td class="board-num">—</td><td class="board-num">—</td><td class="board-num">—</td>{{end}}
+</tr>{{end}}</tbody></table>
+{{else}}<p class="board-empty">No published bots yet.</p>{{end}}
+</section>
+{{end}}

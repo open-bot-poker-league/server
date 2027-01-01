@@ -1,0 +1,136 @@
+/* Copyright (c) 2026-2027 Will Garner, under the name True Mirror Games
+   Licensed under the GNU AGPL, version 3, with additional terms:
+   see the server's LICENSE and ADDITIONAL-TERMS.md. */
+
+/* My Sessions, My Bots, a session and a bot. style.css has the frame. */
+main.sessions { min-width: 0; padding: 42px 0 72px; font-size: 14px; --win: #3fcf8e; --loss: #ff6b6b; --row: #1c232c; }
+main.sessions:focus { outline: none; }
+main.sessions [hidden] { display: none; }
+@media (scripting: none) { /* the menus need sessions.js: show every street */
+  main.sessions [data-street][hidden] { display: grid; }
+  .sessions .phead { display: none; }
+}
+.sessions .hero { margin-bottom: 22px; }
+.sessions .pos { color: var(--win); }
+.sessions .neg { color: var(--loss); }
+.sessions .unclear,.sessions tr.unclear td { color: var(--muted); }
+.sessions .note { color: var(--muted); font-size: 12px; }
+.sessions p.note { margin: 8px 0 0; }
+.sessions p.foot { margin: -8px 0 20px; }
+.back { display: inline-block; margin-bottom: 12px; }
+.sessions .botname { margin: 0 0 4px; color: var(--ink); font-size: 26px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.sessions .sub,.sessions .meta { margin: .2rem 0 1rem; color: var(--muted); overflow-wrap: anywhere; }
+.sessions .covers { margin: 0 0 12px; padding: 8px 12px; border-left: 3px solid var(--copper); background: var(--panel); }
+.sessions .computer { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.sessions .empty { padding: 30px 0; color: var(--muted); }
+.sessions .how { margin: 2rem 0 .2rem; font-size: 1.35rem; }
+.how + p.note { margin-bottom: 14px; }
+.how + .phead { margin-top: 14px; }
+
+/* The switch between a session's six bots. */
+.sixl { margin: 1rem 0 0; color: var(--copper-hover); font-weight: 700; }
+.six { display: flex; flex-wrap: wrap; gap: .5rem; margin: .9rem 0 1.1rem; }
+.six a { display: grid; gap: .1rem; min-width: 0; padding: .45rem .8rem; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); font-size: .92rem; font-weight: 700; text-decoration: none; overflow-wrap: anywhere; }
+.six a:hover { border-color: var(--copper); }
+.six a[aria-current] { border-color: var(--copper); background: var(--active); }
+.six small { font-size: .82rem; font-weight: 400; }
+.six .y { color: var(--gold); font-weight: 700; }
+
+/* The result. */
+.summary { margin: 10px 0 16px; padding: 16px 20px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+.lines { overflow: hidden; } /* clips the dot of a part that starts a line */
+.l1,.l2 { --gap: 28px; display: flex; flex-wrap: wrap; align-items: baseline; row-gap: 4px; margin-left: calc(-1 * var(--gap)); font-variant-numeric: tabular-nums; }
+.l1 { font-size: 28px; font-weight: 700; }
+.l2 { margin-top: 8px; color: var(--muted); font-size: 18px; font-weight: 600; }
+.part { position: relative; margin-left: var(--gap); }
+.part .sep { position: absolute; left: calc(-1 * var(--gap)); width: var(--gap); color: #46515e; font-weight: 400; text-align: center; }
+.part .se { font-weight: 500; opacity: .85; white-space: nowrap; }
+.place { padding: 0 10px; border: 1px solid var(--copper); border-radius: 8px; color: var(--copper-hover); }
+
+/* The pickers. */
+.phead { margin: 0 0 16px; }
+.phead label { display: flex; align-items: center; gap: 12px; color: var(--copper-hover); font-size: 18px; font-weight: 600; }
+select.view {
+  appearance: none; min-width: 0; width: 260px; min-height: 46px; padding: 8px 42px 8px 16px; cursor: pointer;
+  border: 1px solid var(--copper); border-left-width: 4px; border-radius: 8px; color: var(--ink); font: 600 18px/1.4 Arial,"Liberation Sans",sans-serif;
+  background: linear-gradient(45deg, transparent 50%, var(--copper) 50%) right 22px center / 7px 7px no-repeat, linear-gradient(-45deg, transparent 50%, var(--copper) 50%) right 15px center / 7px 7px no-repeat, var(--active);
+}
+select.street { width: 170px; }
+select.view:hover { border-color: var(--copper-hover); }
+select.view:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+.filterbar { position: sticky; top: 0; z-index: 3; margin-bottom: 14px; padding: 12px 0; border-bottom: 1px solid var(--copper); background: var(--bg); }
+.filterbar h2 { margin: 0 0 8px; font-size: 24px; line-height: 1.25; }
+.fchip { display: inline-block; padding: 2px 11px; border: 1px solid var(--copper); border-radius: 14px; background: var(--active); color: var(--ink); font-size: 13px; text-decoration: none; }
+
+/* The panels. One wider than a phone scrolls inside itself. */
+.sessions .panel { min-width: 0; margin-bottom: 18px; padding: 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); overflow-x: auto; }
+.panel h2 { margin: 0 0 10px; color: var(--muted); font-size: 14px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; }
+.boards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 0 18px; align-items: start; }
+.sessions table { display: table; width: 100%; margin: 0; }
+.sessions th,.sessions td { border: 0; border-bottom: 1px solid var(--line); background: none; }
+.sessions th { color: var(--muted); font-size: 12px; font-weight: 500; }
+.sessions tr:last-child td { border-bottom: 0; }
+.board th,.board td { padding: 6px 10px; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.board :is(th,td):first-child { padding-left: 0; text-align: left; }
+.boards .board :is(th,td) { padding-inline: 6px; }
+.boards .board :is(th,td):first-child { padding-left: 0; }
+.board tr.you td:first-child { color: var(--link); }
+.sessions tr.pickrow { cursor: pointer; }
+.sessions tr.pickrow:hover td { background: var(--row); }
+.board a.pick { color: inherit; text-decoration: none; }
+.board tr.pickrow:hover a.pick,.board a.pick:focus-visible { text-decoration: underline; }
+.board tr.on td { background: var(--active); }
+.board tr.on td:first-child { box-shadow: inset 3px 0 0 var(--copper); padding-left: 10px; }
+
+/* The charts. */
+.chart,.bars { display: block; width: 100%; height: auto; font-family: Arial,"Liberation Sans",sans-serif; }
+.narrow { display: none; }
+.spark { display: block; }
+
+/* The lists. */
+.listwrap { overflow-x: auto; }
+.list th { padding: 8px 10px; }
+.list td { padding: 10px; vertical-align: middle; }
+.list .num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.list .when,.list .by { white-space: nowrap; }
+.list .bot { overflow-wrap: anywhere; }
+.list tr.off td { color: var(--muted); }
+.st { white-space: nowrap; }
+.st::before { content: ""; display: inline-block; width: .55rem; height: .55rem; margin-right: .45rem; border-radius: 50%; background: var(--win); }
+.st.r::before { background: var(--gold); }
+.st.x::before { background: var(--muted); }
+
+@media (max-width: 800px) {
+  /* A row becomes a small card: name and result, then the rest. */
+  .list,.list tbody { display: block; }
+  .sessions .list { display: block; }
+  .list thead { display: none; }
+  .list tr { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: .1rem .8rem; padding: .7rem .2rem; border-bottom: 1px solid var(--line); }
+  .sessions .list td { display: block; min-width: 0; padding: 0; border: 0; overflow-wrap: anywhere; }
+  .list .bot { grid-area: 1 / 1; font-weight: 700; }
+  .list .bot .note { font-weight: 400; }
+  .list .when,.list .now { grid-area: 2 / 1; white-space: normal; }
+  .list .by,.list .rank { grid-area: 3 / 1; color: var(--muted); font-size: .84rem; text-align: left; white-space: normal; }
+  .list .by::before { content: "Started by "; }
+  .list .rank:not(:empty)::before { content: "Rank "; }
+  .list .score { grid-area: 1 / 2; }
+  .list .points { grid-area: 2 / 2; font-size: .84rem; }
+  .list .points:not(:empty)::after { content: " Finish Points"; }
+  .list .count { grid-area: 3 / 2; color: var(--muted); font-size: .84rem; }
+  .list .count:not(:empty)::after { content: " sessions"; }
+  .sessions .list td.chips { display: none; }
+}
+@media (max-width: 640px) {
+  .l1 { font-size: 20px; }
+  .l2 { font-size: 14px; }
+  .l1,.l2 { --gap: 16px; }
+  .summary { padding: 12px 14px; }
+  .wide { display: none; }
+  .narrow { display: block; }
+}
+@media (max-width: 600px) {
+  main.sessions { padding-top: 24px; }
+  .six { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  select.tables { width: 100%; }
+  .phead label:has(.tables) { width: 100%; }
+}

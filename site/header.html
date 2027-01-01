@@ -1,0 +1,23 @@
+{{- /* Copyright (c) 2026-2027 Will Garner, under the name True Mirror Games
+   Licensed under the GNU AGPL, version 3, with additional terms:
+   see the server's LICENSE and ADDITIONAL-TERMS.md. */ -}}
+{{define "header"}}{{with .Header}}
+<header class="mast"><div class="bar">
+<a class="brand" href="/" aria-label="Open Bot Poker League home (Beta)"><span class="lg-mark" aria-hidden="true"></span>OBPL <span class="brand-beta">BETA</span></a>
+{{if .Coach}}
+<div class="hw"><nav class="hnav" aria-label="Your league"><a href="/sessions"{{if eq $.Here "/sessions"}} aria-current="page"{{end}}>My Sessions</a><a href="/bots"{{if eq $.Here "/bots"}} aria-current="page"{{end}}>My Bots</a></nav>
+{{with .Latest}}<div class="latest">{{if .Unavailable}}<span class="ll">Scores unavailable</span>
+{{else if .Session}}<span class="ll">Latest</span><a class="lb" href="{{botPath .Fingerprint}}">{{named .Bot}}</a><a class="ls" href="{{.Href}}">{{with .Score}}<b class="{{tone .BB100 1}}">{{signed .BB100 1}}</b> bb/100<i></i><b>{{printf "%.2f" .FinishPoints}}</b><span> Finish Points</span>{{else}}No table came in{{end}}</a>
+{{else}}<span class="ll">Run a league session to get a score</span>{{end}}</div>{{end}}</div>
+{{end}}
+<div class="header-tools">
+<a class="header-button" href="/feedback">Feedback</a>
+{{if .Coach}}
+<details class="header-account"><summary class="header-button"><span>{{.Coach}}</span></summary>
+<div class="account-menu"><a class="header-button" href="{{.CoachHref}}">Coach profile</a><form method="post" action="/signout"><button type="submit" class="header-button">Sign out</button></form></div>
+</details>
+{{else if .Unavailable}}<span class="header-unavailable">Scores unavailable</span>
+{{else if .SignIn}}<a class="header-button header-signin" href="{{.SignIn}}">Sign in</a>{{end}}
+</div>
+</div></header>{{end}}
+{{end}}

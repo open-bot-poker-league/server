@@ -1,0 +1,70 @@
+{{- /* Copyright (c) 2026-2027 Will Garner, under the name True Mirror Games
+   Licensed under the GNU AGPL, version 3, with additional terms:
+   see the server's LICENSE and ADDITIONAL-TERMS.md. */ -}}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Title}} - Open Bot Poker League</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/login/form.css">
+{{if eq .Page "name"}}<script src="/login/name.js" defer></script>{{end}}
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<main id="content" class="login" tabindex="-1">
+<a class="login-brand" href="/"><span class="lg-mark" aria-hidden="true"></span><span>Open Bot Poker League</span></a>
+<h1>{{if eq .Page "done"}}You're in, {{.Name}}{{else}}{{.Title}}{{end}}</h1>
+{{if and (eq .Page "choose") .Web}}
+{{if .Invited}}<p>Welcome to the Open Bot Poker League. Sign in with GitHub or Google, pick a coach name, and you're in.</p>
+<p class="hint">Your invite makes one new account. If you already have one, just sign in: the invite stays unused.</p>
+{{else if .InviteOnly}}<p>Use the same account as for botpoker.</p>
+<p class="hint">We're in a small beta, so a new account needs an invite. If you have an invite link, open it in this browser first.</p>
+{{else}}<p>Use the same account as for botpoker, or start a new one.</p>
+{{end}}<div class="actions">
+{{if .GitHub}}<form action="/signin/github" method="post"><button type="submit">{{template "GitHub icon"}}Continue with GitHub</button></form>{{end}}
+{{if .Google}}<form action="/signin/google" method="post"><button type="submit">{{template "Google icon"}}Continue with Google</button></form>{{end}}
+</div>
+{{else if eq .Page "choose"}}
+<p>Your terminal should show the same code. If it doesn't, or you didn't run <code>botpoker login</code>, close this page.</p>
+<p class="device"><strong>{{.Code}}</strong></p>
+{{if .Invited}}<p class="hint">You're invited: if you don't have an account yet, you can make one here.</p>
+{{else if .InviteOnly}}<p class="hint">We're in a small beta, so a new account needs an invite. If you have an invite link, open it in this browser first, then come back to this page.</p>
+{{end}}<div class="actions">
+{{if .GitHub}}<form action="/login/github" method="post"><input type="hidden" name="code" value="{{.Code}}"><button type="submit">{{template "GitHub icon"}}Continue with GitHub</button></form>{{end}}
+{{if .Google}}<form action="/login/google" method="post"><input type="hidden" name="code" value="{{.Code}}"><button type="submit">{{template "Google icon"}}Continue with Google</button></form>{{end}}
+</div>
+{{else if eq .Page "name"}}
+<p>It appears beside the bots you publish.</p>
+<form action="{{if .Web}}/signin/name{{else}}/login/name{{end}}" method="post" id="coach-form">
+<label for="coach-name">Coach name</label>
+<input type="text" name="name" id="coach-name" value="{{.Name}}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="name-rules availability"{{if .Message}} aria-invalid="true"{{end}}>
+<p id="name-rules" class="hint">3 to 24 characters: letters, digits, spaces, hyphens and underscores. Start with a letter, and end with a letter or digit.</p>
+<p id="availability" class="hint{{if .Message}} error{{end}}" {{if .Message}}role="alert"{{else}}role="status" aria-live="polite"{{end}}>{{.Message}}</p>
+<button type="submit">Finish signing in</button>
+</form>
+{{else if eq .Page "done"}}
+<p>botpoker is signed in. You can close this tab.</p>
+{{else if eq .Page "uninvited"}}
+<p>This sign-in doesn't have an account here yet, and we're in a small beta: for now, new accounts are by invitation. We haven't saved anything from your GitHub or Google account.</p>
+<p><strong>Signed in here before?</strong> Use the same button as then: GitHub and Google accounts aren't linked.</p>
+<p><strong>Have an invite link?</strong> Open it in this browser, then {{if .Web}}<a href="/signin">sign in again</a>{{else}}run <code>botpoker login</code> again{{end}}.</p>
+<p><strong>No invite?</strong> You can still build a bot and play it against the Starter Bots on your own computer, no account needed. <a href="/how-to-play/">How to play</a></p>
+{{else if eq .Page "invite-gone"}}
+<p>Each invite makes one account. This one has been used or withdrawn, or part of the link is missing.</p>
+<p><strong>Already have an account?</strong> You don't need an invite: {{if .Web}}<a href="/signin">just sign in</a>{{else}}run <code>botpoker login</code> again and sign in{{end}}.</p>
+<p><strong>New here?</strong> Ask whoever sent you the link for a new one.</p>
+{{else}}
+<p>{{.Message}}</p>
+{{if .Web}}<a href="/signin">Sign in again</a>{{else if .Code}}<a href="/login?code={{.Code}}">Return to provider choice</a>{{end}}
+{{end}}
+<p class="legal"><a href="/docs/terms.md" target="_blank">Terms</a><a href="/docs/privacy.md" target="_blank">Privacy</a><a href="/docs/license.md" target="_blank">License</a></p>
+</main>
+</body>
+</html>
+
+{{define "GitHub icon"}}<span class="provider-icon">{{/* GitHub's trademark, drawn by GitHub (Octicons, MIT). Our licenses don't cover it: see THIRD-PARTY.md. */}}<svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="#1b1f24" d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/></svg></span>{{end}}
+
+{{define "Google icon"}}<span class="provider-icon">{{/* Google's trademark. Our licenses don't cover it: see THIRD-PARTY.md. */}}<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg></span>{{end}}

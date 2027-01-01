@@ -1,0 +1,45 @@
+{{- /* Copyright (c) 2026-2027 Will Garner, under the name True Mirror Games
+   Licensed under the GNU AGPL, version 3, with additional terms:
+   see the server's LICENSE and ADDITIONAL-TERMS.md. */ -}}
+{{define "board"}}
+<div class="hero"><h1>Leaderboards</h1><p>League sessions only. Practice runs never count.</p></div>
+{{with .Old}}<p class="board-old">The leaderboards can't be updated right now. These are from {{.}}.</p>
+{{end}}<div class="board-controls" data-board-query="{{.Query}}">
+{{template "boardSegments" .Segments}}
+</div>
+<section class="standings" aria-labelledby="view-title">
+<h2 id="view-title">{{.Title}}</h2>
+<p class="board-scope"><a href="/overview#leaderboards">How the leaderboards work</a></p>
+{{if .Rows}}
+<table aria-labelledby="view-title">
+<thead><tr>
+<th class="board-rank" scope="col">#</th><th scope="col">{{if .View.Bots}}Bot{{else}}Coach{{end}}</th>
+{{if .View.Bots}}<th class="board-wide" scope="col">Coach</th>{{end}}
+<th class="board-num" scope="col"{{if not .View.Finish}} aria-sort="descending"{{end}}>bb/100</th>
+<th class="board-num" scope="col"{{if .View.Finish}} aria-sort="descending"{{end}}><span class="board-finish">Finish Points</span></th>
+<th class="board-num" scope="col">Hands<span class="board-detail">Sessions</span></th><th class="board-wide board-num" scope="col">Sessions</th><th class="board-num" scope="col">Missing</th>
+</tr></thead>
+<tbody>
+{{range .Rows}}
+<tr><td class="board-rank">{{.Rank}}</td><th scope="row">{{if $.View.Bots}}{{$bot := .Bot}}{{with index $.Newest .Fingerprint}}<a href="{{.}}">{{$bot}}</a>{{else}}{{.Bot}}{{end}} <small>{{.Version}}</small><span class="board-detail">{{template "coachLink" .}}</span>{{else}}{{template "coachLink" .}}{{end}}</th>
+{{if $.View.Bots}}<td class="board-wide">{{template "coachLink" .}}</td>{{end}}
+<td class="board-num{{if not $.View.Finish}} board-score{{end}}">{{printf "%+.1f" .BB100}}{{with .PlusMinus}} <span class="board-se">± {{.}}</span>{{end}}</td>
+<td class="board-num{{if $.View.Finish}} board-score{{end}}">{{printf "%.2f" .FinishPoints}}</td>
+<td class="board-num">{{boardCount .Hands}}<span class="board-detail">{{.Sessions}}</span></td><td class="board-wide board-num">{{.Sessions}}</td><td class="board-num">{{.Missing}} of {{.Tables}}</td></tr>
+{{end}}
+</tbody></table>
+{{else}}
+<p class="board-empty">No standings for this view yet.</p>
+{{end}}
+</section>
+{{end}}
+
+{{define "boardSegments"}}
+{{range .}}
+<fieldset><legend>{{.Label}}</legend><div class="board-segment">
+{{range .Choices}}<a href="{{.Href}}"{{if .Active}} aria-current="true"{{end}}>{{.Label}}</a>{{end}}
+</div></fieldset>
+{{end}}
+{{end}}
+
+{{define "coachLink"}}{{if .CoachID}}<a href="{{coachPath .CoachID}}">{{.Coach}}</a>{{else}}{{.Coach}}{{end}}{{end}}
