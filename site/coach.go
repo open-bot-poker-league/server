@@ -22,12 +22,13 @@ type coachData struct {
 	Score                   *ranking.Row
 	Roster                  []boards.ProfileBot
 	HasScore                bool
+	Old                     string // as ServeBoard's
 }
 
 // ServeCoach uses the same page shell and private headers as the boards.
-func (s *Site) ServeCoach(w http.ResponseWriter, r *http.Request, name string, v ranking.View, row *ranking.Row, roster []boards.ProfileBot, hasScore bool, header HeaderFunc) {
+func (s *Site) ServeCoach(w http.ResponseWriter, r *http.Request, name string, v ranking.View, row *ranking.Row, roster []boards.ProfileBot, hasScore bool, old string, header HeaderFunc) {
 	v.Bots = false
 	s.servePage(w, r, pageData{Title: name, Here: r.URL.Path, Layout: "board-page coach-page", Nav: s.nav, Coach: &coachData{
-		Name: name, Title: boardTitle(v), BoardsHref: "/boards/?" + v.Query(), View: v, Segments: scoreSegments(v), Score: row, Roster: roster, HasScore: hasScore,
+		Name: name, Title: boardTitle(v), BoardsHref: "/boards/?" + v.Query(), View: v, Segments: scoreSegments(v), Score: row, Roster: roster, HasScore: hasScore, Old: old,
 	}}, header)
 }

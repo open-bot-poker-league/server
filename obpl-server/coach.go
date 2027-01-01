@@ -53,7 +53,7 @@ func (s *server) coachPage(w http.ResponseWriter, r *http.Request) {
 	}
 	row, roster := snap.Profile(v, id, bots)
 	_, scored := snap.CoachScore(id)
-	s.site.ServeCoach(w, r, a.Coach, v, row, roster, scored, s.pageHeader)
+	s.site.ServeCoach(w, r, a.Coach, v, row, roster, scored, s.old(snap), s.pageHeader)
 }
 
 func coachUnavailable(w http.ResponseWriter, r *http.Request, err error) {

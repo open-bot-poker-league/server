@@ -107,7 +107,7 @@ func TestFooterOnEachPageKind(t *testing.T) {
 		{aboutPath, st.ServeHTTP}, {termsPath, st.ServeHTTP}, {privacyPath, st.ServeHTTP}, {licensePath, st.ServeHTTP}, {"/LICENSING.md", st.ServeHTTP},
 		{"/boards/", func(w http.ResponseWriter, r *http.Request) { st.ServeBoard(w, r, ranking.View{}, nil, nil, "", nil) }},
 		{"/coaches/ada", func(w http.ResponseWriter, r *http.Request) {
-			st.ServeCoach(w, r, "Ada", ranking.View{}, nil, nil, false, nil)
+			st.ServeCoach(w, r, "Ada", ranking.View{}, nil, nil, false, "", nil)
 		}},
 		{FeedbackPath, func(w http.ResponseWriter, r *http.Request) { st.ServeFeedback(w, r, http.StatusOK, Feedback{}, nil) }},
 		{"/feedback?sent=1", func(w http.ResponseWriter, r *http.Request) {

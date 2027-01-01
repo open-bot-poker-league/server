@@ -333,7 +333,7 @@ func TestWhatABotsPageLeavesOut(t *testing.T) {
 		lost := *rows[1].Result
 		lost.Missing = missing
 		rows[1].Result = &lost
-		_, body := rendered(t, func(s *Site, w http.ResponseWriter, r *http.Request) { s.ServeBots(w, r, rows, signedIn) })
+		_, body := rendered(t, func(s *Site, w http.ResponseWriter, r *http.Request) { s.ServeBots(w, r, rows, "", signedIn) })
 		if n := strings.Count(words(body), "Some tables never came in. "+against); n != map[bool]int{true: 1}[says] {
 			t.Errorf("%d missing: said %d times", missing, n)
 		}
@@ -381,8 +381,10 @@ func somePages() map[string]func(*Site, http.ResponseWriter, *http.Request, Head
 		"sessions": func(s *Site, w http.ResponseWriter, r *http.Request, h HeaderFunc) {
 			s.ServeSessions(w, r, someRows(9), h)
 		},
-		"none":  func(s *Site, w http.ResponseWriter, r *http.Request, h HeaderFunc) { s.ServeSessions(w, r, nil, h) },
-		"bots":  func(s *Site, w http.ResponseWriter, r *http.Request, h HeaderFunc) { s.ServeBots(w, r, someBots(), h) },
+		"none": func(s *Site, w http.ResponseWriter, r *http.Request, h HeaderFunc) { s.ServeSessions(w, r, nil, h) },
+		"bots": func(s *Site, w http.ResponseWriter, r *http.Request, h HeaderFunc) {
+			s.ServeBots(w, r, someBots(), "", h)
+		},
 		"bot":   func(s *Site, w http.ResponseWriter, r *http.Request, h HeaderFunc) { s.ServeBot(w, r, someBot(4), h) },
 		"bot25": func(s *Site, w http.ResponseWriter, r *http.Request, h HeaderFunc) { s.ServeBot(w, r, someBot(25), h) },
 		"bot1":  func(s *Site, w http.ResponseWriter, r *http.Request, h HeaderFunc) { s.ServeBot(w, r, someBot(1), h) },
@@ -467,9 +469,9 @@ func TestTheLists(t *testing.T) {
 	_, body := rendered(t, func(s *Site, w http.ResponseWriter, r *http.Request) { s.ServeSessions(w, r, someRows(5), signedIn) })
 	text := words(body)
 	wants(t, text, "THE_Phil_8 You +264.6 ± 82.0 8.10", "THE_Hunter Monte Carla the Coach 24 —")
-	_, body = rendered(t, func(s *Site, w http.ResponseWriter, r *http.Request) { s.ServeBots(w, r, someBots(), signedIn) })
+	_, body = rendered(t, func(s *Site, w http.ResponseWriter, r *http.Request) { s.ServeBots(w, r, someBots(), "", signedIn) })
 	_, none := rendered(t, func(s *Site, w http.ResponseWriter, r *http.Request) { // every table went missing: the board has a number all the same
-		s.ServeBots(w, r, []BotRow{{Name: "Lost", Rank: 9, Result: &Scored{BB100: -230, Points: se(0), Sessions: 1, Missing: 20}}}, signedIn)
+		s.ServeBots(w, r, []BotRow{{Name: "Lost", Rank: 9, Result: &Scored{BB100: -230, Points: se(0), Sessions: 1, Missing: 20}}}, "", signedIn)
 	})
 	wants(t, words(none), "Lost Playing 9 −230.0 0.00 1")
 	wants(t, words(body), "THE_Phil_8 Playing 1 −81.3 ± 56.0 4.90 2", "Resting until 6:25 PM UTC 6", "Retired —")

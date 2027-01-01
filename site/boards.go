@@ -60,8 +60,9 @@ func scoreSegments(v ranking.View) []boardSegment {
 
 // ServeBoard renders an already ranked view inside the shared site frame.
 // sessions has, by a bot's fingerprint, the address of its newest closed
-// session, for the bots whose rows link to one. old is the time the scores are
-// from if they can't be updated, "" if they are current.
+// session, for the bots whose rows link to one. old is what the page
+// says if the scores can't be updated (ranking.OldScores), "" if they are
+// current.
 func (s *Site) ServeBoard(w http.ResponseWriter, r *http.Request, v ranking.View, rows []ranking.Row, sessions map[string]string, old string, header HeaderFunc) {
 	variants := append([]boardSegment{
 		boardSegmentFor("Who", "Coaches", "Bots", v, ranking.View{Bots: !v.Bots, Finish: v.Finish, Weekly: v.Weekly}, v.Bots),

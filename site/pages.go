@@ -124,6 +124,7 @@ type BotPage struct {
 	Sessions  []SessionRow // its last 25, the newest first
 	Band      []BandPoint  // after each of Sessions, the oldest first
 	Panels    *Panels      // over Sessions
+	Old       string       // as ServeBoard's
 }
 
 // BandPoint is the bot's result over its last 25 sessions up to its Nth.

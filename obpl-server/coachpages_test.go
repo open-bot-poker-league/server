@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"html"
 	"io"
 	"math"
 	"net/http"
@@ -868,6 +869,57 @@ func TestMySessionsAndABotsPage(t *testing.T) {
 	if len(list) != 3 || list[0].Result == nil {
 		t.Errorf("%+v", list)
 	}
+}
+
+// All that shows the boards' scores says so while they can't be updated, from
+// one time, and nothing does before or after.
+func TestOldScoresAreSaidToBe(t *testing.T) {
+	t.Parallel()
+	l := startWebLeague(t)
+	l.play(t, "ann", "ann0", 3, nil)
+	pages := []string{"/boards/", "/coaches/" + l.ann.ID, "/bots", "/bots/" + l.fps["ann0"]}
+	check := func(when, want string) {
+		t.Helper()
+		for _, path := range pages {
+			resp := l.get(t, "ann", path)
+			raw, _ := io.ReadAll(resp.Body)
+			page := html.UnescapeString(string(raw))
+			if n := strings.Count(page, "can't be updated"); resp.StatusCode != http.StatusOK || want == "" && n != 0 || want != "" && (n != 1 || !strings.Contains(page, ">"+want+"</p>")) {
+				t.Errorf("%s, %s: %d, said %d times, want %q", when, path, resp.StatusCode, n, want)
+			}
+		}
+	}
+	answer := func() (a ranking.Answer) {
+		t.Helper()
+		if err := json.NewDecoder(l.get(t, "", "/v1/boards").Body).Decode(&a); err != nil || len(a.Rows) == 0 {
+			t.Fatalf("%+v, %v", a, err)
+		}
+		return a
+	}
+	if a := answer(); !a.OldFrom.IsZero() {
+		t.Errorf("current scores are from %v", a.OldFrom)
+	}
+	check("current", "")
+
+	l.clock.add(2 * time.Minute)
+	answer()
+	made, works := l.clock.now(), l.s.accounts
+	l.s.accounts = brokenAccounts{works, "boards"}
+	l.clock.add(2 * time.Minute)
+	from := answer().OldFrom
+	if d := from.Sub(made); d.Abs() > time.Second { // the clock goes on a little with each look
+		t.Errorf("old scores are from %v, not %v", from, made)
+	}
+	check("old", ranking.OldScores(from, l.clock.now()))
+
+	l.s.accounts = works
+	l.clock.add(2 * time.Minute)
+	for end := time.Now().Add(10 * time.Second); !answer().OldFrom.IsZero(); time.Sleep(10 * time.Millisecond) { // the old ones are served once more as it is read
+		if time.Now().After(end) {
+			t.Fatal("the scores stay old")
+		}
+	}
+	check("current again", "")
 }
 
 // goneBots are accounts from which some bots, and a coach, are gone.

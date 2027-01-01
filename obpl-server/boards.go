@@ -9,7 +9,6 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
-	"time"
 
 	"github.com/open-bot-poker-league/botpoker/internal/ranking"
 	"github.com/open-bot-poker-league/botpoker/server/boards"
@@ -48,6 +47,10 @@ func (s *server) standingsSnapshot(ctx context.Context) (boards.Snapshot, *refus
 	return snap, nil
 }
 
+// old is what a page with snap's scores says of their age, "" if they are
+// current.
+func (s *server) old(snap boards.Snapshot) string { return ranking.OldScores(snap.Old, s.clock()) }
+
 func (s *server) boardAPI(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 	v, snap, err := s.standings(r)
@@ -66,20 +69,7 @@ func (s *server) boardPage(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.msg, err.status)
 		return
 	}
-	s.site.ServeBoard(w, r, v, snap.Rows(v), sessionLinks(snap, v), oldFrom(snap.Old, s.clock()), s.pageHeader)
-}
-
-// oldFrom is the time old as the boards give it, with the date if that isn't
-// now's; "" for the zero time.
-func oldFrom(old, now time.Time) string {
-	if old.IsZero() {
-		return ""
-	}
-	old, now = old.UTC(), now.UTC()
-	if old.Format(time.DateOnly) != now.Format(time.DateOnly) {
-		return old.Format("15:04 UTC on Jan 2, 2006")
-	}
-	return old.Format("15:04 UTC")
+	s.site.ServeBoard(w, r, v, snap.Rows(v), sessionLinks(snap, v), s.old(snap), s.pageHeader)
 }
 
 // sessionLinks are the addresses of the sessions that view v of the boards

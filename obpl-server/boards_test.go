@@ -6,11 +6,13 @@ package main
 
 import (
 	"encoding/json"
+	"html"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -158,8 +160,8 @@ func TestBoardsAPIAndPage(t *testing.T) {
 }
 
 // With the boards' sessions unreadable, the pages go on with the last scores
-// and say from when they are; the JSON is as ever. A bot retired and a coach
-// renamed since are as they are now.
+// and say from when they are, and the JSON has that time. A bot retired and a
+// coach renamed since are as they are now.
 func TestBoardsThatCannotBeUpdated(t *testing.T) {
 	t.Parallel()
 	l, origin, ss := boardFixture(t, 0)
@@ -174,7 +176,7 @@ func TestBoardsThatCannotBeUpdated(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		return resp.StatusCode, string(raw)
+		return resp.StatusCode, html.UnescapeString(string(raw))
 	}
 	const says = "The leaderboards can't be updated right now."
 	const bots, coaches = "?who=bot&what=bb100&when=25-sessions", "?who=coach&what=bb100&when=25-sessions"
@@ -202,27 +204,12 @@ func TestBoardsThatCannotBeUpdated(t *testing.T) {
 	if strings.Contains(page, first.Fingerprint) || strings.Count(page, `class="board-rank">`) != 5 || strings.Contains(page, ">"+l.ann.Coach+"<") || !strings.Contains(page, ">Annabel Lee<") {
 		t.Errorf("a retired bot or an old name:\n%s", page)
 	}
-	if status, now := fetch("/v1/boards" + coaches); status != http.StatusOK || now != strings.ReplaceAll(was, l.ann.Coach, "Annabel Lee") {
+	oldFrom := regexp.MustCompile(`,\s*"old_from":\s*"[^"]+"`)
+	if status, now := fetch("/v1/boards" + coaches); status != http.StatusOK || oldFrom.ReplaceAllString(now, "") != strings.ReplaceAll(was, l.ann.Coach, "Annabel Lee") || !oldFrom.MatchString(now) {
 		t.Errorf("%d %s\nwas %s", status, now, was)
-	}
-	if status, page := fetch("/coaches/" + l.ann.ID); status != http.StatusOK || strings.Contains(page, says) {
-		t.Errorf("the coach's page: %d", status)
 	}
 	l.clock.add(time.Hour)
 	if status, page := fetch("/boards/" + bots); status != http.StatusServiceUnavailable {
 		t.Errorf("an hour later: %d\n%s", status, page)
-	}
-}
-
-func TestOldFrom(t *testing.T) {
-	t.Parallel()
-	at := time.Date(2026, 12, 31, 23, 50, 0, 0, time.UTC)
-	for _, c := range []struct {
-		old, now time.Time
-		want     string
-	}{{time.Time{}, at, ""}, {at.In(time.FixedZone("", -8*3600)), at.Add(9 * time.Minute), "23:50 UTC"}, {at, at.Add(20 * time.Minute), "23:50 UTC on Dec 31, 2026"}} {
-		if got := oldFrom(c.old, c.now); got != c.want {
-			t.Errorf("%v at %v: %q, want %q", c.old, c.now, got, c.want)
-		}
 	}
 }

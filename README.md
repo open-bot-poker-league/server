@@ -21,7 +21,7 @@ also need Go and a C compiler: see the
 ```sh
 git clone https://github.com/open-bot-poker-league/botpoker
 git clone https://github.com/open-bot-poker-league/server
-git -C botpoker checkout fd078a9a6d69240e3fb4a999393ed130925e32e3
+git -C botpoker checkout f1b43041a516b0cb557888e43d337fe2eae6b41f
 cd server
 go build ./...
 go test ./...

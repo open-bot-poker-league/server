@@ -460,7 +460,7 @@ func (s *server) myBotsPage(w http.ResponseWriter, r *http.Request, visitor logi
 	if err != nil {
 		return nil, err
 	}
-	return func(h site.HeaderFunc) { s.site.ServeBots(w, r, rows, h) }, nil
+	return func(h site.HeaderFunc) { s.site.ServeBots(w, r, rows, s.old(snap), h) }, nil
 }
 
 // botRows are bots, all of account's: those with a score by their place on the
@@ -522,7 +522,7 @@ func (s *server) botPage(w http.ResponseWriter, r *http.Request, visitor loginwe
 	if err != nil {
 		return nil, err
 	}
-	p := site.BotPage{BotRow: rows[0], Published: bot.PublishedAt}
+	p := site.BotPage{BotRow: rows[0], Published: bot.PublishedAt, Old: s.old(snap)}
 	for _, b := range snap.Band(fp) {
 		p.Band = append(p.Band, site.BandPoint{N: b.Session, BB100: b.Row.BB100, SE2: b.Row.SE2})
 	}

@@ -37,7 +37,10 @@ func tablePath(id string, chair, table int) string {
 
 type sessionsData struct{ Rows []SessionRow }
 
-type botsData struct{ Rows []BotRow }
+type botsData struct {
+	Rows []BotRow
+	Old  string
+}
 
 // Missing is whether tables that never came in count against a bot here.
 func (d botsData) Missing() bool {
@@ -58,9 +61,9 @@ func (s *Site) ServeSessions(w http.ResponseWriter, r *http.Request, rows []Sess
 	s.servePage(w, r, pageData{Title: "My Sessions", Here: "/sessions", Layout: "sessions", Nav: s.nav, Sessions: &sessionsData{rows}}, header)
 }
 
-// ServeBots is My Bots.
-func (s *Site) ServeBots(w http.ResponseWriter, r *http.Request, rows []BotRow, header HeaderFunc) {
-	s.servePage(w, r, pageData{Title: "My Bots", Here: "/bots", Layout: "sessions", Nav: s.nav, Bots: &botsData{rows}}, header)
+// ServeBots is My Bots. old is as ServeBoard's.
+func (s *Site) ServeBots(w http.ResponseWriter, r *http.Request, rows []BotRow, old string, header HeaderFunc) {
+	s.servePage(w, r, pageData{Title: "My Bots", Here: "/bots", Layout: "sessions", Nav: s.nav, Bots: &botsData{rows, old}}, header)
 }
 
 // ServeBot is a bot's own page.

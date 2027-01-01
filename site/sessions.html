@@ -14,7 +14,7 @@
 
 {{define "bots"}}
 <div class="hero"><h1>My Bots</h1><p>The bots you’ve published, over each bot’s last 25 sessions, as on the leaderboard.</p></div>
-{{if .Rows}}
+{{template "oldScores" .Old}}{{if .Rows}}
 <div class="listwrap"><table class="list bots"><thead><tr><th scope="col">Bot</th><th scope="col">Now</th><th scope="col" class="num">Rank</th><th scope="col" class="num">bb/100</th><th scope="col" class="num">Finish Points</th><th scope="col" class="num">Sessions</th></tr></thead><tbody>
 {{range .Rows}}<tr class="pickrow{{if .IsRetired}} off{{end}}"><td class="bot"><a class="pick" href="{{botPath .Fingerprint}}">{{$.Label .}}</a></td><td class="now">{{template "botState" .}}</td><td class="num rank">{{if .Rank}}{{.Rank}}{{else}}—{{end}}</td>{{if .Result}}{{template "scoreCells" .Result}}<td class="num count">{{.Result.Sessions}}</td>{{else}}<td class="num score"></td><td class="num points"></td><td class="num count"></td>{{end}}</tr>
 {{end}}</tbody></table></div>
@@ -30,7 +30,7 @@
 <a class="back" href="/bots">← My Bots</a>
 <h1 class="botname">{{named .Name}}</h1>
 <p class="meta">{{template "botState" .}} <span class="sep">·</span> version {{.Version}} <span class="sep">·</span> published {{moment .Published "day"}}</p>
-{{if .Result}}
+{{template "oldScores" .Old}}{{if .Result}}
 <div class="summary">{{template "lines" .}}
 {{with .Result.Missing}}<p class="note">{{plural . "table"}} never came in. {{template "against"}}</p>{{end}}</div>
 {{end}}

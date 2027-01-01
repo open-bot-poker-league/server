@@ -1,10 +1,12 @@
 {{- /* Copyright (c) 2026-2027 Will Garner, under the name True Mirror Games
    Licensed under the GNU AGPL, version 3, with additional terms:
    see the server's LICENSE and ADDITIONAL-TERMS.md. */ -}}
+{{define "oldScores"}}{{with .}}<p class="board-old">{{.}}</p>
+{{end}}{{end}}
+
 {{define "board"}}
 <div class="hero"><h1>Leaderboards</h1><p>League sessions only. Practice runs never count.</p></div>
-{{with .Old}}<p class="board-old">The leaderboards can't be updated right now. These are from {{.}}.</p>
-{{end}}<div class="board-controls" data-board-query="{{.Query}}">
+{{template "oldScores" .Old}}<div class="board-controls" data-board-query="{{.Query}}">
 {{template "boardSegments" .Segments}}
 </div>
 <section class="standings" aria-labelledby="view-title">

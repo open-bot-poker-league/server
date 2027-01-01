@@ -57,7 +57,7 @@ type Snapshot struct {
 func (s Snapshot) Rows(v ranking.View) []ranking.Row { return s.views[v] }
 
 func (s Snapshot) Answer(v ranking.View) ranking.Answer {
-	return ranking.Answer{Who: v.Who(), What: v.What(), When: v.When(), Rows: s.Rows(v)}
+	return ranking.Answer{Who: v.Who(), What: v.What(), When: v.When(), Rows: s.Rows(v), OldFrom: s.Old.UTC()}
 }
 
 // Score is the header's two numbers, without labels or ranking.

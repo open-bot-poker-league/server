@@ -4,7 +4,7 @@
 {{define "coach"}}
 <a class="coach-crumb" href="{{.BoardsHref}}">← Leaderboards</a>
 <div class="hero"><p class="eyebrow">Coach profile</p><h1>{{.Name}}</h1></div>
-<div class="board-controls">{{template "boardSegments" .Segments}}</div>
+{{template "oldScores" .Old}}<div class="board-controls">{{template "boardSegments" .Segments}}</div>
 <section class="coach-score" aria-labelledby="coach-board">
 <h2 id="coach-board">{{.Title}}</h2>
 {{if .Score}}
