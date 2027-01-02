@@ -548,7 +548,7 @@ func TestDocumentationNav(t *testing.T) {
 	for _, l := range g.Links {
 		got = append(got, l.Label)
 	}
-	want := []string{"Index", "FAQ", "A Bot's Life", "Install Guide", "`botpoker` commands", "Bot Limits Reference", "Go recipe", "Python recipe", "Rules Engine Guide", "Session Rules", "Reading Session Results"}
+	want := []string{"Index", "FAQ", "A Bot's Life", "Install Guide", "Windows", "`botpoker` commands", "Bot Limits Reference", "Go recipe", "Python recipe", "Rules Engine Guide", "Session Rules", "Reading Session Results"}
 	if g.Label != "Documentation" || !slices.Equal(got, want) || g.Links[0].Href != "/docs/" {
 		t.Fatalf("%s: %q, want Documentation: %q", g.Label, got, want)
 	}
@@ -561,7 +561,7 @@ func TestDocumentationNav(t *testing.T) {
 		t.Errorf("index groups %q, want %q", indexGroups, wantGroups)
 	}
 	for i, want := range [][]string{
-		{"/overview", "/docs/faq.md", "/docs/install.md", "/docs/SDK.md"},
+		{"/overview", "/docs/faq.md", "/docs/install.md", "/docs/windows.md", "/docs/SDK.md"},
 		{"/docs/go.md", "/docs/python.md", "/sdk/rules/", "/docs/training.md", "/sdk/", "/docs/abi.md"},
 		{"/docs/lifecycle.md", "/docs/runtime.md"},
 		{"/docs/sessions.md", "/docs/results.md"},

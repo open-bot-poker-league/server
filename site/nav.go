@@ -90,6 +90,7 @@ func buildNav(pages map[string]page) (sidebar, index []navGroup) {
 	add(begin, "docs/faq.md", "FAQ", documentation)
 	add(run, "docs/lifecycle.md", "A Bot's Life", documentation)
 	add(begin, "docs/install.md", "Install Guide", documentation)
+	add(begin, "docs/windows.md", "", documentation)
 	add(begin, "docs/SDK.md", "`botpoker` commands", documentation)
 	add(run, "docs/runtime.md", "Bot Limits Reference", documentation)
 	add(build, "docs/go.md", "Go recipe", documentation)

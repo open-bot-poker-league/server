@@ -111,7 +111,7 @@ func buildCoachTools(t *testing.T) coachTools {
 		args []string
 	}{
 		{nil, []string{"build", "-o", tools.botpoker, "./cmd/botpoker"}},
-		{[]string{"GOOS=wasip1", "GOARCH=wasm"}, []string{"build", "-trimpath", "-buildvcs=false", "-buildmode=c-shared", "-o", tools.perch, "./starterbots/perch"}},
+		{[]string{"GOOS=wasip1", "GOARCH=wasm"}, []string{"build", "-trimpath", "-buildvcs=false", "-ldflags=-buildid=", "-buildmode=c-shared", "-o", tools.perch, "./starterbots/perch"}},
 	} {
 		cmd := exec.Command("go", b.args...)
 		cmd.Dir = botpoker

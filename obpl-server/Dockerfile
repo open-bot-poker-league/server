@@ -27,7 +27,7 @@ COPY sdk ./sdk
 COPY engine ./engine
 RUN CGO_ENABLED=0 go build -trimpath -ldflags=-s -o /obpl-server ./server/obpl-server
 
-FROM gcr.io/distroless/static-debian12:nonroot
+FROM gcr.io/distroless/static-debian13:nonroot
 COPY --from=build /obpl-server /obpl-server
 COPY . /site
 ENTRYPOINT ["/obpl-server", "--site", "/site"]
